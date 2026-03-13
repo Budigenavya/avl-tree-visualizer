@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AVL Tree Visualizer</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#f4f6f8;
+}
+
+canvas{
+border:1px solid black;
+background:white;
+}
+
+input{
+padding:8px;
+font-size:16px;
+}
+
+button{
+padding:8px 15px;
+margin:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+#log{
+width:800px;
+height:150px;
+border:1px solid gray;
+overflow:auto;
+margin:auto;
+background:white;
+padding:10px;
+text-align:left;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>AVL Tree Visualizer</h2>
+
+<input type="number" id="value" placeholder="Enter number">
+
+<button onclick="insertValue()">Insert</button>
+
+<button onclick="resetTree()">Reset</button>
+
+<br><br>
+
+<canvas id="treeCanvas" width="900" height="500"></canvas>
+
+<h3>AVL Operations Log</h3>
+
+<div id="log"></div>
+
+<script>
+
+class Node{
+
+constructor(value){
+
+this.value=value
+this.left=null
+this.right=null
+this.height=1
+
+}
+
+}
+
+class AVL{
+
+constructor(){
+
+this.root=null
+
+}
+
+height(n){
+
+return n ? n.height : 0
+
+}
+
+balance(n){
+
+return n ? this.height(n.left) - this.height(n.right) : 0
+
+}
+
+log(message){
+
+document.getElementById("log").innerHTML += message + "<br>"
+
+}
+
+rotateRight(y){
+
+this.log("Rotation: LL")
+
+let x=y.left
+let t2=x.right
+
+x.right=y
+y.left=t2
+
+y.height=Math.max(this.height(y.left),this.height(y.right))+1
+x.height=Math.max(this.height(x.left),this.height(x.right))+1
+
+return x
+
+}
+
+rotateLeft(x){
+
+this.log("Rotation: RR")
+
+let y=x.right
+let t2=y.left
+
+y.left=x
+x.right=t2
+
+x.height=Math.max(this.height(x.left),this.height(x.right))+1
+y.height=Math.max(this.height(y.left),this.height(y.right))+1
+
+return y
+
+}
+
+insert(node,value){
+
+if(!node){
+
+this.log("Inserted node: " + value)
+
+return new Node(value)
+
+}
+
+if(value<node.value)
+node.left=this.insert(node.left,value)
+
+else if(value>node.value)
+node.right=this.insert(node.right,value)
+
+else
+return node
+
+node.height=1+Math.max(this.height(node.left),this.height(node.right))
+
+let balance=this.balance(node)
+
+this.log("Node: " + node.value + " Balance Factor: " + balance)
+
+if(balance>1 && value<node.left.value){
+this.log("Case: LL")
+return this.rotateRight(node)
+}
+
+if(balance<-1 && value>node.right.value){
+this.log("Case: RR")
+return this.rotateLeft(node)
+}
+
+if(balance>1 && value>node.left.value){
+
+this.log("Case: LR")
+
+node.left=this.rotateLeft(node.left)
+return this.rotateRight(node)
+
+}
+
+if(balance<-1 && value<node.right.value){
+
+this.log("Case: RL")
+
+node.right=this.rotateRight(node.right)
+return this.rotateLeft(node)
+
+}
+
+return node
+
+}
+
+}
+
+const tree=new AVL()
+
+const canvas=document.getElementById("treeCanvas")
+
+const ctx=canvas.getContext("2d")
+
+function insertValue(){
+
+let val=parseInt(document.getElementById("value").value)
+
+if(isNaN(val)) return
+
+tree.root=tree.insert(tree.root,val)
+
+draw()
+
+}
+
+function resetTree(){
+
+tree.root=null
+
+document.getElementById("log").innerHTML=""
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+drawNode(tree.root,450,40,200)
+
+}
+
+function drawNode(node,x,y,gap){
+
+if(!node) return
+
+ctx.beginPath()
+
+ctx.arc(x,y,22,0,2*Math.PI)
+
+ctx.fillStyle="#4CAF50"
+
+ctx.fill()
+
+ctx.stroke()
+
+ctx.fillStyle="white"
+
+ctx.font="16px Arial"
+
+ctx.textAlign="center"
+
+ctx.fillText(node.value,x,y+5)
+
+if(node.left){
+
+ctx.beginPath()
+
+ctx.moveTo(x,y)
+
+ctx.lineTo(x-gap,y+70)
+
+ctx.stroke()
+
+drawNode(node.left,x-gap,y+70,gap/2)
+
+}
+
+if(node.right){
+
+ctx.beginPath()
+
+ctx.moveTo(x,y)
+
+ctx.lineTo(x+gap,y+70)
+
+ctx.stroke()
+
+drawNode(node.right,x+gap,y+70,gap/2)
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
